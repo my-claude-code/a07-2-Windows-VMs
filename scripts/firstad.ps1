@@ -65,5 +65,7 @@ Install-ADDSForest `
     -DomainMode WinThreshold `
     -InstallDns:$true `
     -SafeModeAdministratorPassword (ConvertTo-SecureString $Dsrmpwd -AsPlainText -Force) `
-    -NoRebootOnCompletion:$false `
+    -NoRebootOnCompletion:$true `
     -Force
+
+shutdown /r /t 30 /f
