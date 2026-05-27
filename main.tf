@@ -78,7 +78,7 @@ resource "azurerm_network_interface" "vm1" {
 }
 
 resource "azurerm_windows_virtual_machine" "vm1" {
-  name                = "vm-windows1"
+  name                = "FirstADDC"
   resource_group_name = azurerm_resource_group.rg.name
   location            = azurerm_resource_group.rg.location
   size                = var.vm_size
@@ -161,7 +161,7 @@ resource "azurerm_network_interface" "vm2" {
 }
 
 resource "azurerm_windows_virtual_machine" "vm2" {
-  name                = "vm-windows2"
+  name                = "SecondADDC"
   resource_group_name = azurerm_resource_group.rg.name
   location            = azurerm_resource_group.rg.location
   size                = var.vm_size
@@ -180,5 +180,39 @@ resource "azurerm_windows_virtual_machine" "vm2" {
     offer     = "WindowsServer"
     sku       = "2022-Datacenter"
     version   = "latest"
+  }
+}
+
+# ─── Extensions ─────────────────────────────────────────────────────────────
+
+resource "azurerm_virtual_machine_extension" "vm1_setup" {
+  name                 = "firstad-setup"
+  virtual_machine_id   = azurerm_windows_virtual_machine.vm1.id
+  publisher            = "Microsoft.Compute"
+  type                 = "CustomScriptExtension"
+  type_handler_version = "1.10"
+
+  settings = jsonencode({
+    commandToExecute = "powershell -ExecutionPolicy Unrestricted -EncodedCommand ${textencodebase64(file("${path.module}/scripts/firstad.ps1"), "UTF-16LE")}"
+  })
+
+  timeouts {
+    create = "60m"
+  }
+}
+
+resource "azurerm_virtual_machine_extension" "vm2_setup" {
+  name                 = "secondad-setup"
+  virtual_machine_id   = azurerm_windows_virtual_machine.vm2.id
+  publisher            = "Microsoft.Compute"
+  type                 = "CustomScriptExtension"
+  type_handler_version = "1.10"
+
+  settings = jsonencode({
+    commandToExecute = "powershell -ExecutionPolicy Unrestricted -EncodedCommand ${textencodebase64(file("${path.module}/scripts/secondad.ps1"), "UTF-16LE")}"
+  })
+
+  timeouts {
+    create = "60m"
   }
 }

@@ -13,7 +13,7 @@ variable "location" {
 variable "admin_username" {
   description = "VM administrator username"
   type        = string
-  default     = "ivansto"
+  default     = "azureuser"
 }
 
 variable "admin_password" {
